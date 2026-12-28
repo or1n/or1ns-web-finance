@@ -1,5 +1,6 @@
 // Money fronted for others: the list per person, and giving money received a person and a payment.
 
+import { choiceFilter } from "/shared/js/choice-filter.mjs";
 import { paidLine } from "/shared/js/match-list.mjs";
 import { tileView } from "/shared/js/parts.mjs";
 import { html } from "/shared/js/view.mjs";
@@ -9,6 +10,8 @@ import { t } from "./i18n.mjs";
 
 // this year first; the earlier years are there when the older record is being tidied
 let older = false;
+// the payment picked for each received amount, kept while the page redraws
+const paid = new Map();
 export const load = (view) => (view === "assign" ? call("/api/fronted/incoming", { page: state.page, size: 20, q: { older } }) : call("/api/fronted/people"));
 
 const tile = (title, sub, body) => tileView(title, body, { sub, cls: "ui-head-tone ui-tone--5" });
@@ -37,16 +40,21 @@ export function peopleView(d, go) {
 }
 
 export function assignView(d, go) {
+  const keyOf = (item) => `${state.profile}:${item.id}`;
+  const picked = (item) => (item.options.some((o) => String(o.id) === paid.get(keyOf(item))) ? paid.get(keyOf(item)) : "0");
   const save = (item) => (e) => {
     e.preventDefault(); const f = e.target.elements;
-    send(go, "/api/fronted/assign", { inId: item.id, person: f.person.value, outId: Number(f.out.value) || 0 });
+    send(go, "/api/fronted/assign", { inId: item.id, person: f.person.value, outId: Number(picked(item)) });
   };
+  const payment = (item) => choiceFilter({ label: t("fr.payment"), multi: false, chosen: [picked(item)],
+    options: [{ value: "0", label: t("fr.noPayment") }, ...item.options.map((o) => ({ value: String(o.id), label: `${what(o)} · ${money(o)}` }))],
+    onChange: ([id]) => { paid.set(keyOf(item), id ?? "0"); go.draw(); } });
   const row = (item) => html`<form class="ui-stack" @submit=${save(item)}>
     <div class="split"><span data-no-translate>${what(item)}</span><strong class="ui-amount--in">+${money(item)}</strong></div>
     <div class="small muted" data-no-translate>${item.description}</div>
+    ${payment(item)}
     <div class="filters cluster cluster--end">
       <label class="field"><span class="field__label">${t("pb.person")}</span><input class="input" name="person" maxlength="60" list="fr-names" autocomplete="off" required .value=${item.person}></label>
-      <label class="field"><span class="field__label">${t("fr.payment")}</span><select class="select" name="out"><option value="0">${t("fr.noPayment")}</option>${item.options.map((o) => html`<option value=${o.id}>${what(o)} · ${money(o)}</option>`)}</select></label>
       <button class="btn btn--primary btn--sm" type="submit">${t("fr.assign")}</button>
       <button class="btn btn--ghost btn--sm" type="button" @click=${() => send(go, "/api/paybacks/reject", { inId: item.id })}>${t("fr.skip")}</button></div></form>`;
   const pages = Math.max(Math.ceil(d.total / d.size), 1);
