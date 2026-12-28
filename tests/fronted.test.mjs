@@ -10,6 +10,7 @@ import { DEMO_CURRENT, toCsv } from "../lib/demo.mjs";
 import { assign, incoming, people, personGuess, repaidByHand, setFronted, unassign } from "../lib/fronted.mjs";
 import { commit, upgrade } from "../lib/importer.mjs";
 import { categorise } from "../lib/query.mjs";
+import { owed, saveShare } from "../lib/paybacks.mjs";
 import { overview } from "../lib/reports.mjs";
 
 const dir = mkdtempSync(join(tmpdir(), "finance-front-"));
@@ -51,4 +52,15 @@ test("fronted money is no cost and no income, and stays open until it comes back
 test("the person comes from the request's own words", () => {
   assert.equal(personGuess({ description: "Tikkie ID 1, Eten, Van Mw AB de Proef, NL00TEST1", name: "AAB INZ TIKKIE" }), "AB de Proef");
   assert.equal(personGuess({ description: "", name: "J Verzonnen" }), "J Verzonnen");
+});
+
+test("a shared cost paid through a payment service covers only its own charge each month", () => {
+  const db = store.db("shared");
+  commit(db, Buffer.from(toCsv([
+    row("2026-01-11", -2599, "Dienst Fictie", "", "ei"), row("2026-01-20", -2600, "Dienst Fictie", "", "ei"),
+    row("2026-02-11", -2999, "Dienst Fictie", "", "ei"), row("2026-02-12", -9000, "Dienst Fictie", "", "ei"),
+    row("2026-01-09", 430, "K Verzonnen"),
+  ])));
+  saveShare(db, { outId: id(db, -2599), name: "Video", people: [{ name: "Kim", cents: 430, match: "k verzonnen" }] });
+  assert.deepEqual(owed(db).shares[0].periods.map((p) => p.amount), [2999, 2599]);
 });
