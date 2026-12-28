@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 762 376" width="762" height="376" role="img" aria-label="Finance: how it works" font-family="Segoe UI, system-ui, -apple-system, Arial, sans-serif">
+<title>Finance: how it works</title>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
+<rect width="762" height="376" rx="14" fill="#0d1117"/>
+<text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Finance: how it works</text>
+<text x="30" y="58" fill="#8b949e" font-size="13">Served by the Personal suite on 127.0.0.1:8780; data stays on this PC</text>
+<path d="M109 204L109 242" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#a)"/>
+<path d="M188 161L202 161L202 166L340.6 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<path d="M512.6 166L556.6 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
+<rect x="30" y="128" width="158" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Finance page</text>
+<text x="42" y="173" fill="#8b949e" font-size="12">lit-html, shared UI</text>
+<text x="42" y="189" fill="#8b949e" font-size="12">English and Dutch</text>
+<rect x="30" y="242" width="158" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="42" y="265" fill="#f0f6fc" font-size="13.5" font-weight="700">Files you choose</text>
+<text x="42" y="287" fill="#8b949e" font-size="12">Rabobank CSV export</text>
+<text x="42" y="303" fill="#8b949e" font-size="12">payslip PDFs</text>
+<rect x="340.56" y="128" width="172" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="352.56" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">Finance routes</text>
+<text x="352.56" y="173" fill="#8b949e" font-size="12">read, check duplicates</text>
+<text x="352.56" y="189" fill="#8b949e" font-size="12">categorise by rules</text>
+<rect x="556.56" y="128" width="175" height="76" rx="8" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/>
+<text x="568.56" y="151" fill="#f0f6fc" font-size="13.5" font-weight="700">SQLite per profile</text>
+<text x="568.56" y="173" fill="#8b949e" font-size="12">integer cents</text>
+<text x="568.56" y="189" fill="#8b949e" font-size="12">in userdata</text>
+<rect data-role="label" x="217" y="157" width="109" height="16" rx="4" fill="#0d1117"/><text x="271" y="169" text-anchor="middle" fill="#c9d1d9" font-size="11">POST, app header</text>
+<rect x="30" y="337" width="14" height="12" rx="3" fill="#161b22" stroke="#58a6ff" stroke-width="1.6"/><text x="50" y="348" fill="#8b949e" font-size="11">Part of the app</text>
+</svg>

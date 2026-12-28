@@ -1,0 +1,75 @@
+{
+  "title": "Finance: how it works",
+  "subtitle": "Served by the Personal suite on 127.0.0.1:8780; data stays on this PC",
+  "alt": "Finance: how it works",
+  "columns": [
+    {
+      "nodes": [
+        {
+          "id": "n0",
+          "title": "Finance page",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "lit-html, shared UI",
+            "English and Dutch"
+          ]
+        },
+        {
+          "id": "n1",
+          "title": "Files you choose",
+          "role": "component",
+          "row": 1,
+          "lines": [
+            "Rabobank CSV export",
+            "payslip PDFs"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n2",
+          "title": "Finance routes",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "read, check duplicates",
+            "categorise by rules"
+          ]
+        }
+      ]
+    },
+    {
+      "nodes": [
+        {
+          "id": "n3",
+          "title": "SQLite per profile",
+          "role": "component",
+          "row": 0,
+          "lines": [
+            "integer cents",
+            "in userdata"
+          ]
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "from": "n1",
+      "to": "n0",
+      "reverse": true
+    },
+    {
+      "from": "n0",
+      "to": "n2",
+      "label": "POST, app header"
+    },
+    {
+      "from": "n2",
+      "to": "n3"
+    }
+  ]
+}
