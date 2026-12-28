@@ -7,7 +7,9 @@ import { money, send, what } from "./app-payback-ui.mjs";
 import { call, date, eur, state } from "./ctx.mjs";
 import { t } from "./i18n.mjs";
 
-export const load = (view) => (view === "assign" ? call("/api/fronted/incoming", { page: state.page, size: 20 }) : call("/api/fronted/people"));
+// this year first; the earlier years are there when the older record is being tidied
+let older = false;
+export const load = (view) => (view === "assign" ? call("/api/fronted/incoming", { page: state.page, size: 20, q: { older } }) : call("/api/fronted/people"));
 
 const tile = (title, sub, body) => tileView(title, body, { sub, cls: "ui-head-tone ui-tone--5" });
 const none = (text) => html`<p class="empty">${text}</p>`;
@@ -49,7 +51,8 @@ export function assignView(d, go) {
       <button class="btn btn--ghost btn--sm" type="button" @click=${() => send(go, "/api/paybacks/reject", { inId: item.id })}>${t("fr.skip")}</button></div></form>`;
   const pages = Math.max(Math.ceil(d.total / d.size), 1);
   const turn = (step) => { state.page += step; go.refresh(); };
-  return tile(t("fr.assignTitle"), t("fr.assignSub"), html`<p>${t("fr.count", { n: d.total })}</p>
+  return tile(t("fr.assignTitle"), t("fr.assignSub"), html`<div class="split"><p>${t("fr.count", { n: d.total })}</p>
+      <button class="btn btn--sm" type="button" aria-pressed=${String(d.older)} @click=${() => { older = !older; state.page = 0; go.reload(); }}>${d.older ? t("fr.thisYear") : t("fr.older")}</button></div>
     <datalist id="fr-names">${d.names.map((n) => html`<option value=${n}></option>`)}</datalist>
     ${d.items.length ? d.items.map(row) : none(t("fr.nothing"))}
     ${pages < 2 ? "" : html`<div class="cluster"><button class="btn btn--sm" type="button" ?disabled=${d.page <= 0} @click=${() => turn(-1)}>${t("previous")}</button>

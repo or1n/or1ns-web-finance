@@ -64,3 +64,13 @@ test("a shared cost paid through a payment service covers only its own charge ea
   saveShare(db, { outId: id(db, -2599), name: "Video", people: [{ name: "Kim", cents: 430, match: "k verzonnen" }] });
   assert.deepEqual(owed(db).shares[0].periods.map((p) => p.amount), [2999, 2599]);
 });
+
+test("the list to assign starts with this year and can take the older years along", () => {
+  const db = store.db("years");
+  commit(db, Buffer.from(toCsv([
+    row("2025-11-01", 700, "Rabo Betaalverzoek", "NL00TEST0000000009:T. Fictief:Oud", "bv"),
+    row("2026-02-01", 900, "Rabo Betaalverzoek", "NL00TEST0000000009:T. Fictief:Nieuw", "bv"),
+  ])));
+  assert.deepEqual(incoming(db).items.map((i) => i.amount), [900]);
+  assert.deepEqual(incoming(db, { q: { older: true } }).items.map((i) => i.amount), [900, 700]);
+});
