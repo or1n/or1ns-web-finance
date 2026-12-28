@@ -7,22 +7,23 @@ import { fileURLToPath, pathToFileURL } from "node:url";
 import { serveAppFile } from "../../shared/node/asset-links.mjs";
 import { shield } from "../../shared/node/guard.mjs";
 import { guard, isSharedAsset, readJson, send, serveFile } from "../../shared/node/http.mjs";
-import { startMirror, storageRoutes, suiteRoot, userDataDir } from "../../shared/node/userdir.mjs";
+import { startMirror, storageRoutes } from "../../shared/node/userdir.mjs";
 import { createStore } from "./lib/db.mjs";
 import { demoCostCsv, demoCsv, demoEmployerCsv } from "./lib/demo.mjs";
 import { commit, upgrade } from "./lib/importer.mjs";
 import { loadLookup } from "./lib/lookup.mjs";
 import { loadOwn, useOwn } from "./lib/own.mjs";
 import { createRoutes, DEMO } from "./lib/routes.mjs";
+import { appData, appFolder, appStore, hasFeature, instance, instancePort, personalEnv, sourceRoot } from "../../shared/node/instance.mjs";
 
 const ROOT = resolve(fileURLToPath(new URL(".", import.meta.url)));
 const SHARED = resolve(ROOT, "..", "..", "shared");
-const DATA = userDataDir({ suite: "PersonalSuite", app: "finance" });
-const STORE = { suite: "PersonalSuite", app: "finance", dir: DATA }; startMirror(STORE);
-const PORT = Number(process.env.SUITE_PORT || process.env.PORT) || 8780;   // the Personal suite's port (one port per suite)
+const DATA = appData("finance");
+const STORE = appStore("finance", DATA); startMirror(STORE);
+const PORT = instancePort();   // the Personal suite's port (one port per suite)
 const HEADER = "x-finance-app";
 
-loadLookup(join(ROOT, "data", "merchants.json"));   // looked-up merchant names: the owner's data, not in git
+if (hasFeature("lookup")) loadLookup(join(ROOT, "data", "merchants.json"));   // looked-up merchant names: the owner's data, not in git
 useOwn(loadOwn(DATA));   // your employer and own words: rules.json in the data folder
 export const store = createStore(DATA, upgrade);
 async function profiles() {
@@ -40,7 +41,7 @@ function ensureDemo() {
   demoReady = true;
 }
 
-export const { table: apiRoutes, api } = createRoutes({ send, store, profiles, dataDir: DATA, lettersDir: process.env.FINANCE_LETTERS_DIR || undefined, documentsDir: process.env.FINANCE_DOCUMENTS_DIR || undefined, archiveDir: join(suiteRoot("PersonalSuite"), "documents") });
+export const { table: apiRoutes, api } = createRoutes({ send, store, profiles, dataDir: DATA, lettersDir: personalEnv("FINANCE_LETTERS_DIR") || join(sourceRoot(), "berichtenbox"), documentsDir: personalEnv("FINANCE_DOCUMENTS_DIR") || sourceRoot(), archiveDir: appFolder("documents"), features: instance().features });
 
 export const handler = async (req, res) => {
   if (shield(req, res)) return;

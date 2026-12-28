@@ -71,6 +71,8 @@ The screenshot shows the built-in example profile `jane-doe`, which is made up.
 
 ## Your own settings
 
+In the [MONO Backoffice](https://github.com/or1n/or1ns-web-mono-backoffice) business suite, payslips, letters, fuel and employer pay-backs are switched off and the data is kept apart.
+
 Your employer and a few extra words go in `rules.json` in the Finance data folder, never in the code. Restart the suite after a change.
 
 ```json
@@ -83,7 +85,7 @@ Your employer and a few extra words go in `rules.json` in the Finance data folde
 
 Needs **Node 26**, inside the [web apps checkout](https://github.com/or1n/or1ns-web-apps) (it provides `shared/`). The Personal suite must mount the app.
 
-Double-click `Start Finance.cmd`, or start the Personal suite and open `http://localhost:8780/finance/`:
+Double-click `Start Finance.cmd`, or start the Personal suite and open `http://localhost:<port>/finance/`:
 
 ```powershell
 node personal/tray/server.mjs

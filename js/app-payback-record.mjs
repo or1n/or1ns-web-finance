@@ -1,5 +1,6 @@
 // The payback part of one transaction: what is linked, what can be, what is expected back, and the rules made from a payment.
 
+import { choiceFilter } from "/shared/js/choice-filter.mjs";
 import { matchList } from "/shared/js/match-list.mjs";
 import { html, live } from "/shared/js/view.mjs";
 import { about, money, send, what } from "./app-payback-ui.mjs";
@@ -74,7 +75,7 @@ export function paybackPanel(r, p, go) {
     onAccept: (_i, o) => send(go, "/api/paybacks/link", { ...ids(o.other) }),
     onReject: (_i, o) => send(go, "/api/paybacks/reject", ids(o.other)),
   }) : html`<p class="empty">${t("pb.noCandidates")}</p>`;
-  const split = (e) => { const n = Number(e.target.value); if (n > 1) send(go, "/api/paybacks/expect", { id: r.id, cents: p.gross - Math.round(p.gross / n) }); };
+  const split = (n) => { if (n > 1) send(go, "/api/paybacks/expect", { id: r.id, cents: p.gross - Math.round(p.gross / n) }); };
   return html`<section class="ui-stack" aria-label=${t("tabs.paybacks")}>
     <h3>${out ? t("pb.paidBackTitle") : t("pb.paysBackTitle")}</h3>
     ${out && r.paidBack ? html`<p>${t("pb.netLine", { gross: eur(p.gross), back: eur(r.paidBack), net: eur(p.gross - r.paidBack) })}</p>` : ""}
@@ -84,7 +85,6 @@ export function paybackPanel(r, p, go) {
       <button class="btn btn--sm" type="submit">${t("search")}</button></form>${candidates}` : ""}
     ${out ? html`<div class="filters cluster cluster--end">
       ${field(t("pb.expectBack"), html`<input class="input" inputmode="decimal" size="8" .value=${live(euros(p.expected))} @change=${(e) => send(go, "/api/paybacks/expect", { id: r.id, cents: e.target.value.trim() ? cents(e.target.value) ?? -1 : 0 })}>`)}
-      ${field(t("pb.splitBetween"), html`<select class="select" @change=${split}><option value="0">-</option>${[2, 3, 4, 5, 6, 7, 8].map((n) => html`<option value=${n}>${t("pb.peopleCount", { n })}</option>`)}</select>`)}
-      </div>${frontedForm(r, go)}${shareForm(r, go)}${ruleForm(r, go)}` : html`<div><button class="btn btn--ghost btn--sm" type="button" @click=${() => send(go, "/api/paybacks/reject", { inId: r.id })}>${t("pb.notPayback")}</button></div>`}
+      </div>${choiceFilter({ label: t("pb.splitBetween"), multi: false, options: [2, 3, 4, 5, 6, 7, 8].map((n) => ({ value: String(n), label: t("pb.peopleCount", { n }) })), onChange: ([n]) => split(Number(n)) })}${frontedForm(r, go)}${shareForm(r, go)}${ruleForm(r, go)}` : html`<div><button class="btn btn--ghost btn--sm" type="button" @click=${() => send(go, "/api/paybacks/reject", { inId: r.id })}>${t("pb.notPayback")}</button></div>`}
   </section>`;
 }

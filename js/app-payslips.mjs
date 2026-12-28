@@ -123,13 +123,30 @@ function printed(y, key, label, go) {
   return y[key] === null ? "" : eur(y[key]);
 }
 
+async function addPayment(e, go) {
+  e.preventDefault();
+  const el = e.target.elements, figures = ["gross", "taxWithheld", "net"].map((f) => [f, signedCents(el[f].value)]);
+  if (figures.some(([, v]) => v === undefined)) { toast(t("errors.badValue"), { tone: "warn" }); return; }
+  try { await call("/api/payslips/add", { employer: el.employer.value, period: el.period.value, ...Object.fromEntries(figures) }); e.target.reset(); toast(t("saved"), { tone: "good" }); go.refresh(); } catch (err) { say(err); }
+}
+
+/** For a payment without a document, such as a yearly correction. */
+function addForm(go) {
+  return html`<details><summary>${t("ps.addByHand")}</summary><form class="ui-stack" @submit=${(e) => addPayment(e, go)}>
+    <div class="ui-fieldgrid"><label class="field"><span class="field__label">${t("ps.employer")}</span><input class="input" type="text" name="employer" maxlength="80" required></label>
+      <label class="field"><span class="field__label">${t("ps.month")}</span><input class="input" type="month" name="period" required></label>
+      ${["gross", "taxWithheld", "net"].map((f) => html`<label class="field"><span class="field__label">${t(`ps.f.${f}`)}</span><input class="input" type="text" inputmode="decimal" name=${f} required></label>`)}</div>
+    <div class="cluster"><button class="btn btn--primary btn--sm" type="submit">${t("save")}</button></div>
+  </form></details>`;
+}
+
 function years(rows, go) {
   const cols = ["taxable", "taxWithheld", "gross", "net", "pension", "travel"];
   return html`<p class="small muted">${t("ps.yearsNote")}</p><div class="table-wrap"><table class="sort-table">
     <thead><tr><th>${t("ps.year")}</th><th>${t("ps.employer")}</th><th class="num">${t("ps.months")}</th>${cols.map((f) => html`<th class="num">${t(`ps.f.${f}`)}</th>`)}<th class="num">${t("ps.printedTaxable")}</th><th class="num">${t("ps.printedTax")}</th></tr></thead>
     <tbody>${rows.map((y) => html`<tr><td>${y.year}</td><td data-no-translate>${y.employer}</td><td class="num">${y.months}</td>${cols.map((f) => html`<td class="num">${eur(y[f])}</td>`)}
-      <td class="num">${printed(y, "printedTaxable", t("ps.printedTaxable"), go)} ${y.printedTaxable !== null && y.printedTaxable !== y.taxable ? html`<span class="chip chip--warn">${t("ps.differs")}</span>` : ""}</td>
-      <td class="num">${printed(y, "printedTax", t("ps.printedTax"), go)} ${y.printedTax !== null && y.printedTax !== y.taxWithheld ? html`<span class="chip chip--warn">${t("ps.differs")}</span>` : ""}</td></tr>`)}</tbody></table></div>`;
+      ${y.noStatement ? html`<td class="num small muted" colspan="2">${t("ps.noStatement")}</td>` : html`<td class="num">${printed(y, "printedTaxable", t("ps.printedTaxable"), go)} ${y.printedTaxable !== null && y.printedTaxable !== y.taxable ? html`<span class="chip chip--warn">${t("ps.differs")}</span>` : ""}</td>
+      <td class="num">${printed(y, "printedTax", t("ps.printedTax"), go)} ${y.printedTax !== null && y.printedTax !== y.taxWithheld ? html`<span class="chip chip--warn">${t("ps.differs")}</span>` : ""}</td>`}</tr>`)}</tbody></table></div>`;
 }
 
 export function view(d, go) {
@@ -141,6 +158,7 @@ export function view(d, go) {
     <label class="field"><span class="field__label">${t("ps.chooseFiles")}</span><input type="file" accept=".pdf,application/pdf" multiple ?disabled=${demo || !!working} @change=${(e) => { check([...e.target.files], go); e.target.value = ""; }}></label>
     ${working ? html`<div role="status"><p>${working}</p><div class="meter meter--indeterminate"><div class="meter__fill"></div></div></div>` : ""}
     ${pending ? previewView(pending, go) : ""}
+    ${demo ? "" : addForm(go)}
   </div>`;
   return html`${tileView(t("ps.title"), chooser, { sub: t("ps.sub") })}
     ${d.years.length ? tileView(t("ps.yearsTitle"), years(d.years, go), { sub: t("ps.yearsSub") }) : ""}

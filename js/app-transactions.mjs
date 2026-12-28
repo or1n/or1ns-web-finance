@@ -49,7 +49,7 @@ function record(r, p, go) {
       <label class="check"><input type="checkbox" .checked=${!!r.sub} @change=${(e) => send("/api/subscription", { id: r.id, sub: e.target.checked, remember })}> ${t("subscription")}</label>
       <label class="check" title=${t("rememberHint")}><input type="checkbox" .checked=${remember} @change=${(e) => { remember = e.target.checked; }}> ${t("remember")}</label>
       ${r.counterIban && r.counterIban !== r.account && (!r.counterOwn || r.counterMarked) ? html`<button class="btn" type="button" title=${t("mineHint")} @click=${() => send("/api/own-account", { iban: r.counterIban, on: !r.counterMarked })}>${r.counterMarked ? t("notMine") : t("mine")}</button>` : ""}
-      ${r.amount < 0 && (r.kind === "expense" || r.financed) ? html`<label class="check"><input type="checkbox" .checked=${r.financed} @change=${(e) => send("/api/employer/mark", { id: r.id, on: e.target.checked })}> ${t("em.mark")}</label>` : ""}
+      ${state.features.includes("employer") && r.amount < 0 && (r.kind === "expense" || r.financed) ? html`<label class="check"><input type="checkbox" .checked=${r.financed} @change=${(e) => send("/api/employer/mark", { id: r.id, on: e.target.checked })}> ${t("em.mark")}</label>` : ""}
       <button class="btn btn--ghost" type="button" @click=${() => { state.open = null; refresh(); }}>${t("close")}</button>
     </div>
     ${paybackPanel(r, p, go)}

@@ -17,7 +17,7 @@ export async function load() {
   if (view === "employer") return { view, ...(await employerPay.load()) };
   if (view === "assign" || view === "fronted") return { view, ...(await fronted.load(view)) };
   if (view === "owed") {
-    const [due, employer] = await Promise.all([call("/api/paybacks/owed"), call("/api/employer/summary")]);
+    const [due, employer] = await Promise.all([call("/api/paybacks/owed"), state.features.includes("employer") ? call("/api/employer/summary") : { loans: { open: 0, items: [] } }]);
     return { view, ...due, ...employer };
   }
   if (view === "rules") return { view, ...(await call("/api/paybacks/rules", { page: state.page, size: 30 })) };
@@ -76,7 +76,7 @@ function owed(d, go) {
       <td class="num">${eur(e.expected)}</td><td class="num">${eur(e.paid)}</td><td class="num"><strong>${eur(e.open)}</strong></td>
       <td><button class="btn btn--sm" type="button" @click=${() => go.openTx(e.id)}>${t("pb.open")}</button></td></tr>`)}</tbody></table></div>` : none(t("pb.noExpected"));
   return html`<section class="ui-card ui-card--pad"><p><strong>${t("pb.owedTotal", { amount: eur(d.total + d.loans.open) })}</strong></p></section>
-    ${employer(d, go)}
+    ${state.features.includes("employer") ? employer(d, go) : ""}
     ${d.shares.length ? d.shares.map(share) : ""}
     ${tile(t("pb.oneOffTitle"), t("pb.oneOffSub"), 3, expected)}
     ${d.shares.length ? "" : html`<section class="ui-card ui-card--pad">${none(t("pb.noShares"))}</section>`}`;
@@ -101,6 +101,6 @@ function rules(d, go) {
 
 export function view(d, go) {
   const pick = (id) => { state.paybacks = id; state.page = 0; employerPay.reset(); go.reload(); };
-  return html`<div class="seg" role="group" aria-label=${t("tabs.paybacks")}>${VIEWS.map((id) => html`<button type="button" class="seg__btn" aria-pressed=${String(d.view === id)} @click=${() => pick(id)}>${t(`pb.view.${id}`)}</button>`)}</div>
+  return html`<div class="seg" role="group" aria-label=${t("tabs.paybacks")}>${VIEWS.filter((id) => id !== "employer" || state.features.includes("employer")).map((id) => html`<button type="button" class="seg__btn" aria-pressed=${String(d.view === id)} @click=${() => pick(id)}>${t(`pb.view.${id}`)}</button>`)}</div>
     ${d.view === "employer" ? employerPay.view(d, go) : d.view === "assign" ? fronted.assignView(d, go) : d.view === "fronted" ? fronted.peopleView(d, go) : d.view === "owed" ? owed(d, go) : d.view === "rules" ? rules(d, go) : suggestions(d, go)}`;
 }

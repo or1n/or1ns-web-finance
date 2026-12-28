@@ -1,11 +1,11 @@
 // Finance: the page shell, tabs and filters. The server does all the maths (lib/); the page asks and draws.
 
+import { choiceFilter } from "/shared/js/choice-filter.mjs";
 import { showPageError } from "/shared/js/data-states.mjs";
 import { ask } from "/shared/js/dialog.mjs";
 import { initFeedback, toast } from "/shared/js/feedback.mjs";
 import { applyStatic } from "/shared/js/i18n-app.mjs";
 import { PERIOD_MODES, periodPicker } from "/shared/js/period-picker.mjs";
-import { toggleChips } from "/shared/js/toggle-chips.mjs";
 import { draw, fresh, html, live } from "/shared/js/view.mjs";
 import * as budget from "./app-budget.mjs";
 import * as fixed from "./app-fixed.mjs";
@@ -17,11 +17,14 @@ import * as overview from "./app-overview.mjs";
 import * as paybacks from "./app-paybacks.mjs";
 import * as payslips from "./app-payslips.mjs";
 import * as transactions from "./app-transactions.mjs";
+import { GROUPS } from "./categories.mjs";
 import { call, categoryPicker, HDR, newest, period, periodKey, state } from "./ctx.mjs";
 import { cents, shortIban } from "./format.mjs";
 import { locale, t } from "./i18n.mjs";
 
 const TABS = ["overview", "transactions", "paybacks", "review", "recurring", "fixed", "budget", "payslips", "fuel", "letters", "import"];
+/** Tabs that exist only where the suite has the feature. */
+const FEATURE_TABS = ["payslips", "fuel", "letters"];
 const KINDS = ["expense", "refund", "income", "transfer"];
 const $ = (s) => /** @type {any} */ (document.querySelector(s));
 let data = null, seq = 0, busy = false, searchTimer = 0;
@@ -32,7 +35,7 @@ const go = {
   reload: () => { data = null; load(); },
   openTx: (id) => { state.filter = {}; state.periods.main = { mode: "all" }; state.tab = "transactions"; state.page = 0; state.open = id; data = null; load(); },
   pick: (filter, when) => {
-    state.filter = { ...state.filter, category: undefined, merchant: undefined, ...filter };
+    state.filter = { ...state.filter, category: undefined, merchant: undefined, ...filter, ...(filter.category ? { groups: undefined } : {}) };
     // the transactions show the period you came from, or the one that was clicked
     state.periods.main = when || (state.tab === "overview" ? state.periods.main : { mode: "all" });
     state.tab = "transactions"; state.page = 0; state.open = null; data = null; load();
@@ -77,15 +80,16 @@ function filters() {
   const labels = { group: t("period"), previous: t("previous"), next: t("next"), from: t("from"), to: t("to"), modes: Object.fromEntries(PERIOD_MODES.map((m) => [m, t(`modes.${m}`)])) };
   return html`<section class="ui-card ui-card--pad ui-stack" aria-label=${t("filters")}>
     ${periodPicker({ value: period(), newest: newest(), locale: locale(), labels, onChange: setPeriod })}
-    ${accounts.length > 1 ? toggleChips({ label: t("accounts"), items: accounts, chosen: f.accounts || [], all: t("all"), onChange: (ids) => setFilter({ accounts: ids.length ? ids : undefined }) }) : ""}
-    ${rows ? html`<div class="ui-chips" role="group" aria-label=${t("kind")}><span class="ui-chips__label">${t("kind")}</span>
-      <div class="seg">${["", ...KINDS].map((k) => html`<button type="button" class="seg__btn" aria-pressed=${String((f.kind || "") === k)} @click=${() => setFilter({ kind: k || undefined })}>${k ? t(`kinds.${k}`) : t("all")}</button>`)}</div>
-      <button type="button" class="chip-toggle" aria-pressed=${String(!!f.sub)} @click=${() => setFilter({ sub: f.sub ? undefined : true })}>${t("subscriptionsOnly")}</button></div>` : ""}
+    ${accounts.length > 1 ? choiceFilter({ label: t("accounts"), all: t("all"), chosen: f.accounts || [], options: accounts.map((a) => ({ value: a.id, label: a.label })), onChange: (ids) => { setFilter({ accounts: ids.length ? ids : undefined }); render(); } }) : ""}
+    ${rows ? html`${choiceFilter({ label: t("kind"), all: t("all"), multi: false, chosen: f.kind ? [f.kind] : [], options: KINDS.map((k) => ({ value: k, label: t(`kinds.${k}`) })), onChange: ([k]) => { setFilter({ kind: k }); render(); } })}` : ""}
+    ${rows || tab === "overview" ? choiceFilter({ label: t("category"), all: t("all"), chosen: f.groups || [], options: GROUPS.map((g) => ({ value: g.id, label: t(`group.${g.id}`) })),
+      onChange: (ids) => { setFilter({ groups: ids.length ? ids : undefined, category: undefined, merchant: undefined }); render(); } }) : ""}
+    ${rows || tab === "overview" ? html`<div class="ui-choice"><span></span><div>${categoryPicker({ id: "filter", value: f.category, groups: true, placeholder: t("allCategories"), clear: t("allCategories"), onPick: (id) => setFilter({ category: id || undefined, groups: undefined, merchant: undefined }) })}</div></div>` : ""}
     ${rows || tab === "overview" ? html`<form class="filters cluster cluster--end" @submit=${(e) => e.preventDefault()}>
-      <div class="field"><span class="field__label">${t("category")}</span>${categoryPicker({ id: "filter", value: f.category, groups: true, placeholder: t("allCategories"), clear: t("allCategories"), onPick: (id) => setFilter({ category: id || undefined, merchant: undefined }) })}</div>
       ${field(t("search"), html`<input type="search" placeholder=${t("searchHint")} maxlength="80" .value=${live(f.q || "")} @input=${(e) => setFilter({ q: e.target.value }, 300)}>`)}
       ${rows ? html`${field(t("min"), html`<input type="text" inputmode="decimal" size="8" .value=${live(euros(f.min))} @change=${(e) => setFilter({ min: cents(e.target.value) })}>`)}${field(t("max"), html`<input type="text" inputmode="decimal" size="8" .value=${live(euros(f.max))} @change=${(e) => setFilter({ max: cents(e.target.value) })}>`)}` : ""}
       ${f.merchant ? html`<button class="chip chip--pill" type="button" title=${t("clear")} @click=${() => setFilter({ merchant: undefined })}>${t("merchant")}: <span data-no-translate>${f.merchant}</span> ×</button>` : ""}
+      ${rows ? html`<label class="check"><input type="checkbox" .checked=${!!f.sub} @change=${() => setFilter({ sub: f.sub ? undefined : true })}> ${t("subscriptionsOnly")}</label>` : ""}
       <button class="btn btn--ghost" type="button" @click=${() => { state.filter = {}; state.page = 0; load(); }}>${t("clear")}</button>
     </form>` : ""}
   </section>`;
@@ -100,7 +104,7 @@ function render() {
   // one wrapper: the page reads top to bottom and its sections are not rearranged into columns
   draw(html`<div class="stack">
     ${state.profile === state.demo ? html`<section class="ui-card ui-card--pad"><p>${t("demoNote")} <button class="btn btn--sm" type="button" @click=${() => goProfile("main")}>${t("startOwn")}</button></p></section>` : ""}
-    <nav class="tabs" aria-label=${t("title")}>${TABS.map((id) => html`<button type="button" class=${`tab${id === tab ? " is-active" : ""}`} aria-current=${id === tab ? "page" : "false"} @click=${() => { state.tab = id; state.open = null; state.page = 0; data = null; importing.reset(); payslips.reset(); fuel.reset(); letters.reset(); load(); }}>${t(`tabs.${id}`)}</button>`)}</nav>
+    <nav class="tabs" aria-label=${t("title")}>${TABS.filter((id) => !FEATURE_TABS.includes(id) || state.features.includes(id)).map((id) => html`<button type="button" class=${`tab${id === tab ? " is-active" : ""}`} aria-current=${id === tab ? "page" : "false"} @click=${() => { state.tab = id; state.open = null; state.page = 0; data = null; importing.reset(); payslips.reset(); fuel.reset(); letters.reset(); load(); }}>${t(`tabs.${id}`)}</button>`)}</nav>
     ${["import", "paybacks", "budget", "payslips", "fuel", "letters"].includes(tab) ? "" : filters()}
     ${busy ? html`<div role="status"><span class="small muted">${t("loading")}</span><div class="meter meter--indeterminate"><div class="meter__fill"></div></div></div>` : ""}
     ${body}</div>`, app);
@@ -112,6 +116,7 @@ async function start() {
   initFeedback?.();
   const info = await fetch("/api/profiles").then((r) => r.json());
   state.demo = info.demo;
+  state.features = info.features ?? [];
   const asked = new URLSearchParams(location.search).get("profile");
   state.profile = asked && (asked === "main" || info.profiles.includes(asked)) ? asked : info.default;
   const pick = $("#profile-pick");
