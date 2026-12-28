@@ -108,3 +108,14 @@ test("the example profile has each case, and adding the examples twice adds noth
   assert.deepEqual([d.counts.salary.n, d.counts.open.n], [6, 4]);
   assert.deepEqual(d.items.map((p) => [p.amount, p.options[0]?.parts.length ?? 0, p.sure]), [[1295, 1, false], [4541, 2, false], [4735, 1, true], [61315, 0, false]]);
 });
+
+test("what was linked before lifts a suggestion, what was refused lowers it and is never sure", () => {
+  const payment = { date: "2026-03-20", open: 4321, text: "DECL" };
+  const cost = (id, mkey) => ({ id, date: "2026-03-10", cents: 4321, category: "other", mkey });
+  const habits = { paid: new Map([["card|b", 2]]), kinds: new Set(), refused: new Map([["card|a", 1]]) };
+  const two = suggestFor(payment, [cost(1, "card|a"), cost(2, "card|b")], { habits });
+  assert.deepEqual(two.options.map((o) => o.parts[0].id), [2, 1]);
+  assert.ok(two.options[0].reasons.includes("before") && two.options[1].reasons.includes("refused"));
+  assert.equal(suggestFor(payment, [cost(3, "card|c")]).sure, true);
+  assert.equal(suggestFor(payment, [cost(1, "card|a")], { habits }).sure, false);
+});

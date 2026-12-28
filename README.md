@@ -32,7 +32,7 @@ The screenshot shows the built-in example profile `jane-doe`, which is made up.
 | **Several accounts** | Switch accounts on and off. Payments between your own accounts (imported, or marked as yours) are neither income nor spending. |
 | **Refunds** | Money back from a shop lowers the spending in that category. |
 | **Bank codes** | The Rabobank letter codes in plain words. Codes that are not in Rabobank's published list are said to be unknown. |
-| **Paybacks** | Link money received to what you paid (part or all of it, never more). Suggestions with a confidence and reasons, rules for repeating group purchases, shared recurring costs with who has paid per month, and what is still owed. Totals, fixed costs and reports then show the net cost. |
+| **Paybacks** | Link money received to what you paid (part or all of it, never more). Suggestions with a confidence and reasons, rules for repeating group purchases, shared recurring costs with who has paid per month, and what is still owed. Totals, fixed costs and reports then show the net cost. Employer repayments you linked or refused before reorder later suggestions. |
 | **Pay from your employer** | The monthly salary is told apart from the employer's other payments. A claim that repays work expenses is linked to them (same amount first, then up to four that add up), so both leave income and spending. Search, link, unlink, or keep it as income. Nothing is linked without your click. |
 | **Categories** | Grouped, searchable and colour-coded, with government support (allowances, subsidies, refunds) apart. Fixed rules on public Dutch shop names, plus your own list of looked-up names in `data/merchants.json` (matched on the payee, or on the description when a payment processor is the payee). Unsure ones wait in a review queue. |
 | **Periods** | Month, quarter, year, rolling months or between two dates, by clicking. |
@@ -99,7 +99,7 @@ Report a problem privately through the repository's GitHub security advisories.
 
 ## Related
 
-**Personal suite:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · [Invoices](https://github.com/or1n/or1ns-web-personal-invoices) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter)
+**Personal suite:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter)
 
 [All repositories](https://github.com/or1n/or1ns-web-apps) · [Shared UI library](https://github.com/or1n/or1ns-web-shared)
 

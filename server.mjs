@@ -1,5 +1,6 @@
 // Finance: local server. Serves the page and keeps one SQLite file per profile in the userdata folder (PersonalSuite/finance).
 // Makes no outside request of any kind: transaction data never leaves this PC.
+import { PROFILE_RE } from "../../shared/node/profile-store.mjs";
 import { existsSync } from "node:fs";
 import { readdir } from "node:fs/promises";
 import { join, resolve } from "node:path";
@@ -28,7 +29,7 @@ useOwn(loadOwn(DATA));   // your employer and own words: rules.json in the data 
 export const store = createStore(DATA, upgrade);
 async function profiles() {
   const dirs = await readdir(join(DATA, "profiles"), { withFileTypes: true }).catch(() => []);
-  return ["main", ...dirs.filter((d) => d.isDirectory() && /^[a-z0-9][a-z0-9-]{0,30}$/.test(d.name)).map((d) => d.name).sort()];
+  return ["main", ...dirs.filter((d) => d.isDirectory() && PROFILE_RE.test(d.name)).map((d) => d.name).sort()];
 }
 // The example profile is made once, on the first API call, from a synthetic export through the real import.
 // Examples added later have their own sequence numbers: importing them again adds nothing.

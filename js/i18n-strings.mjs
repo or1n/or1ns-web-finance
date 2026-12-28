@@ -230,7 +230,7 @@ STRINGS.en.df = {
   searchHint: "Shop, words or amount", noExpense: "No open expense matches.", more: "{n} found, the newest {shown} shown",
   choose: "Choose", chosen: "Chosen {chosen} of {open} open", linkChosen: "Link chosen", skipped: { one: "{n} expense did not fit any more", other: "{n} expenses did not fit any more" },
   realIncome: "This is real income", undo: "Undo", isSalary: "This is salary", notSalary: "Not salary", open: "Open {amount}",
-  reason: { exact: "Same amount", sum: "Adds up exactly", recent: "Within a month", work: "Likely work cost", several: "More than one fits" },
+  reason: { exact: "Same amount", sum: "Adds up exactly", recent: "Within a month", work: "Likely work cost", several: "More than one fits", before: "Repaid this before", kind: "Repaid this kind before", refused: "You refused this before" },
 };
 STRINGS.nl.df = {
   title: "Geld van {name}", sub: "Je maandsalaris blijft inkomen. Een betaling die iets vergoedt dat je voor het werk kocht, koppel je aan die uitgave: beide tellen dan niet meer als inkomst of uitgave.",
@@ -241,7 +241,7 @@ STRINGS.nl.df = {
   searchHint: "Winkel, woorden of bedrag", noExpense: "Geen open uitgave gevonden.", more: "{n} gevonden, de nieuwste {shown} staan hier",
   choose: "Kiezen", chosen: "Gekozen {chosen} van {open} open", linkChosen: "Gekozen koppelen", skipped: { one: "{n} uitgave paste niet meer", other: "{n} uitgaven pasten niet meer" },
   realIncome: "Dit is echt inkomen", undo: "Ongedaan maken", isSalary: "Dit is salaris", notSalary: "Geen salaris", open: "Open {amount}",
-  reason: { exact: "Zelfde bedrag", sum: "Telt precies op", recent: "Binnen een maand", work: "Waarschijnlijk werkkosten", several: "Meer dan één past" },
+  reason: { exact: "Zelfde bedrag", sum: "Telt precies op", recent: "Binnen een maand", work: "Waarschijnlijk werkkosten", several: "Meer dan één past", before: "Eerder terugbetaald", kind: "Zoiets eerder terugbetaald", refused: "Eerder door jou afgewezen" },
 };
 
 // costs the employer pays, money lent, declarations
