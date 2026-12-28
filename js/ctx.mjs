@@ -11,8 +11,8 @@ export const HDR = { "Content-Type": "application/json", "x-finance-app": "1" };
 export const state = {
   profile: "main", demo: "jane-doe", tab: "overview",
   meta: { accounts: [], imports: [], memory: [] },
-  // overview and transactions share one period; the other tabs keep their own, and old things are left out until asked for
-  periods: { main: { mode: "last12" }, review: { mode: "last12" }, recurring: { mode: "last12" }, fixed: { mode: "year" } },
+  // overview, transactions, recurring and fixed costs start on this calendar year; earlier years are kept and can be picked
+  periods: { main: { mode: "year" }, review: { mode: "last12" }, recurring: { mode: "year" }, fixed: { mode: "year" } },
   paybacks: "suggestions", paybackSearch: "", filter: {}, page: 0, sort: "date", dir: -1, open: null,
 };
 

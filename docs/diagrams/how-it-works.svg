@@ -3,7 +3,7 @@
 <defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="#9aa7b4"/></marker></defs>
 <rect width="762" height="376" rx="14" fill="#0d1117"/>
 <text x="30" y="36" fill="#f0f6fc" font-size="19" font-weight="700">Finance: how it works</text>
-<text x="30" y="58" fill="#8b949e" font-size="13">Served by the Personal suite on 127.0.0.1:8780; data stays on this PC</text>
+<text x="30" y="58" fill="#8b949e" font-size="13">Served by the local Personal suite; data stays on this PC</text>
 <path d="M109 204L109 242" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-start="url(#a)"/>
 <path d="M188 161L202 161L202 166L340.6 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>
 <path d="M512.6 166L556.6 166" fill="none" stroke="#9aa7b4" stroke-width="1.6" stroke-linejoin="round" marker-end="url(#a)"/>

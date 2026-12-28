@@ -57,7 +57,7 @@ The screenshot shows the built-in example profile `jane-doe`, which is made up.
 | Layer | How |
 | --- | --- |
 | **Front end** | ES modules drawn with lit-html, strict Content-Security-Policy, shared UI library only |
-| **Back end** | Personal suite server on port 8780, plain `node:http`, no packages |
+| **Back end** | local Personal suite server, plain `node:http`, no packages |
 | **Data** | One SQLite file per profile (`node:sqlite`) in the `userdata` folder next to the checkout; money as integer cents |
 | **Speed** | Server-side totals and paged lists; about 10,000 synthetic rows import in under a second |
 | **Safety** | Shared server guard and write check; search words and files travel in request bodies, never in an address; no outside requests |
