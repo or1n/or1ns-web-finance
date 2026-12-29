@@ -99,7 +99,7 @@ Report a problem privately through the repository's GitHub security advisories.
 
 ## Related
 
-**Personal suite:** [Planner](https://github.com/or1n/or1ns-web-personal-planner) · [Expense Splitter](https://github.com/or1n/or1ns-web-personal-splitter)
+**Personal suite:** [Planner](https://github.com/or1n/or1ns-web-planner) · [Expense Splitter](https://github.com/or1n/or1ns-web-splitter)
 
 [All repositories](https://github.com/or1n/or1ns-web-apps) · [Shared UI library](https://github.com/or1n/or1ns-web-shared)
 
