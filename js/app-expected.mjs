@@ -3,6 +3,7 @@
 
 import { ask } from "/shared/js/dialog.mjs";
 import { toast } from "/shared/js/feedback.mjs";
+import { centsText, parseCents } from "/shared/js/money.mjs";
 import { tileView } from "/shared/js/parts.mjs";
 import { html, live } from "/shared/js/view.mjs";
 import { send } from "./app-payback-ui.mjs";
@@ -19,20 +20,13 @@ const mine = () => { if (ui.profile !== state.profile) Object.assign(ui, { profi
 
 export const load = () => call("/api/expected", { filter: filterFor("fixed") });
 
-const asText = (cents) => (cents ? (cents / 100).toFixed(2).replace(".", ",") : "");
-/** "1.234,56", "1234,56" or "1234.56" in cents; 0 when it is not an amount. */
-function toCents(text) {
-  const s = String(text).replace(/[€\s]/g, ""), plain = s.includes(",") ? s.replace(/\./g, "").replace(",", ".") : s;
-  return /^\d+(\.\d{1,2})?$/.test(plain) ? Math.round(Number(plain) * 100) : 0;
-}
-
 function open(go, values) {
   ui.form = { id: 0, key: "", kind: "rent", payee: "", amount: "", cadence: "month", from: "", to: "", k: "", ...values };
   go.draw();
 }
 
 async function save(go) {
-  const f = ui.form, cents = toCents(f.amount);
+  const f = ui.form, cents = parseCents(f.amount);
   if (!cents || !f.payee.trim()) return toast(t("ex.needValues"), { tone: "bad" });
   const body = { kind: f.kind, payee: f.payee.trim(), cents, cadence: f.cadence, from: f.from, to: f.to, k: f.k, ...(f.id ? { id: f.id } : {}), ...(f.key ? { key: f.key } : {}) };
   if (await send(go, "/api/expected/save", body)) {
@@ -93,7 +87,7 @@ function table(d, go) {
       <td><span class=${`chip ${CHIP[r.status] ?? ""}`}>${t(`ex.states.${r.status}`)}</span></td>
       <td>${r.fromDocument ? html`<span data-no-translate>${r.docTitle}</span>` : t("ex.byHand")}</td>
       <td><div class="cluster">
-        <button type="button" class="icon-btn" aria-label=${t("ex.edit")} title=${t("ex.edit")} @click=${() => open(go, { id: r.id, kind: r.kind, payee: r.payee, amount: asText(r.cents), cadence: r.cadence, from: r.from, to: r.to, k: r.k })}>✎</button>
+        <button type="button" class="icon-btn" aria-label=${t("ex.edit")} title=${t("ex.edit")} @click=${() => open(go, { id: r.id, kind: r.kind, payee: r.payee, amount: (r.cents ? centsText(r.cents) : ""), cadence: r.cadence, from: r.from, to: r.to, k: r.k })}>✎</button>
         <button type="button" class="icon-btn" aria-label=${t("ex.delete")} title=${t("ex.delete")} @click=${() => remove(go, r)}>✕</button></div></td>
     </tr>`)}</tbody>
     <tfoot><tr><td colspan="3">${t("total")}</td><td class="num">${eur(month)}</td><td colspan="5"></td></tr></tfoot></table></div>`;
@@ -108,7 +102,7 @@ function suggestions(go) {
       <td class="num">${eur(s.cents)} <small>${t(`ex.cadences.${s.cadence}`)}</small></td>
       <td>${s.from ? date(s.from) : ""}</td><td data-no-translate>${s.title}</td>
       <td><div class="cluster">
-        <button type="button" class="btn btn--sm" @click=${() => open(go, { key: s.key, kind: s.kind, payee: s.payee, amount: asText(s.cents), cadence: s.cadence, from: s.from, k: s.k })}>${t("ex.check")}</button>
+        <button type="button" class="btn btn--sm" @click=${() => open(go, { key: s.key, kind: s.kind, payee: s.payee, amount: (s.cents ? centsText(s.cents) : ""), cadence: s.cadence, from: s.from, k: s.k })}>${t("ex.check")}</button>
         <button type="button" class="btn btn--ghost btn--sm" @click=${() => dismiss(go, s.key)}>${t("ex.dismiss")}</button></div></td>
     </tr>`)}</tbody></table></div>`;
 }

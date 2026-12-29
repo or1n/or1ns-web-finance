@@ -45,7 +45,7 @@ async function commit(go) {
 }
 
 function previewView(p, go) {
-  const bad = p.errors.map((e) => e.line).join(", ");
+  const bad = p.errors.map((e) => e.line).join(", ") + (p.errorCount > p.errors.length ? ` … (${p.errorCount})` : "");
   return html`<h3>${t("preview")}</h3>
     <p>${t("previewSummary", { total: p.total, from: date(p.from), to: date(p.to), fresh: p.fresh, duplicates: p.duplicates, conflicts: p.conflicts, encoding: p.encoding })}</p>
     ${p.conflicts ? html`<p class="chip chip--warn">${t("conflictNote")}</p>` : ""}
