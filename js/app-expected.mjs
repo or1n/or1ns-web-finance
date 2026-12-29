@@ -57,10 +57,10 @@ function form(d, go) {
   const f = ui.form, set = (name) => (e) => { f[name] = e.target.value; };
   const field = (label, control) => html`<label class="field"><span class="field__label">${label}</span>${control}</label>`;
   const select = (name, options) => html`<select class="select" .value=${live(f[name])} @change=${set(name)}>${options.map(([v, label]) => html`<option value=${v} ?selected=${f[name] === v}>${label}</option>`)}</select>`;
-  const input = (name, type, extra = "") => html`<input type=${type} inputmode=${extra} maxlength="80" .value=${live(f[name])} @input=${set(name)}>`;
+  const input = (name, type, extra = "", list = "") => html`<input type=${type} inputmode=${extra} list=${list} maxlength="80" .value=${live(f[name])} @input=${set(name)}>`;
   return html`<form class="form-grid" @submit=${(e) => { e.preventDefault(); save(go); }}>
     ${field(t("ex.kind"), select("kind", KINDS.map((k) => [k, t(`ex.kinds.${k}`)])))}
-    ${field(t("ex.payee"), input("payee", "text"))}
+    ${field(t("ex.payee"), input("payee", "text", "", "hub-parties"))}
     ${field(t("ex.amount"), input("amount", "text", "decimal"))}
     ${field(t("ex.cadence"), select("cadence", CADENCES.map((c) => [c, t(`ex.cadences.${c}`)])))}
     ${field(t("ex.from"), input("from", "date"))}

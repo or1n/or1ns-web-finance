@@ -133,7 +133,7 @@ async function addPayment(e, go) {
 /** For a payment without a document, such as a yearly correction. */
 function addForm(go) {
   return html`<details><summary>${t("ps.addByHand")}</summary><form class="ui-stack" @submit=${(e) => addPayment(e, go)}>
-    <div class="ui-fieldgrid"><label class="field"><span class="field__label">${t("ps.employer")}</span><input class="input" type="text" name="employer" maxlength="80" required></label>
+    <div class="ui-fieldgrid"><label class="field"><span class="field__label">${t("ps.employer")}</span><input class="input" type="text" name="employer" maxlength="80" list="hub-parties" required></label>
       <label class="field"><span class="field__label">${t("ps.month")}</span><input class="input" type="month" name="period" required></label>
       ${["gross", "taxWithheld", "net"].map((f) => html`<label class="field"><span class="field__label">${t(`ps.f.${f}`)}</span><input class="input" type="text" inputmode="decimal" name=${f} required></label>`)}</div>
     <div class="cluster"><button class="btn btn--primary btn--sm" type="submit">${t("save")}</button></div>

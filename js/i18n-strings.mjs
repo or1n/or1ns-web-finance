@@ -315,5 +315,5 @@ STRINGS.nl.fr = { category: "Voorgeschoten voor anderen", categoryNote: "telt ni
   title: "Voorgeschoten voor anderen", sub: "Terugbetaald en nog open, per persoon. Uitgeleend geld staat hier ook.", total: "Voorgeschoten {fronted}, nog open {open}", none: "Nog niets voorgeschoten. Open een betaling en kies \"Voorgeschoten voor iemand\".",
   open: "Open", more: "{amount} meer dan voorgeschoten", byHand: "Met de hand terugbetaald", undoHand: "Toch niet terugbetaald", received: "Ontvangen geld",
   assignTitle: "Ontvangen geld zonder naam", assignSub: "Zeg wie het stuurde en, als je het weet, welke betaling het terugbetaalt.", count: "{n} om te bekijken", payment: "Betaalt terug", noPayment: "Geen bepaalde betaling", assign: "Toewijzen", skip: "Niet bijhouden", nothing: "Niets toe te wijzen." };
-Object.assign(STRINGS.en.fr, { older: "Show older years too", thisYear: "This year only" });
-Object.assign(STRINGS.nl.fr, { older: "Ook oudere jaren tonen", thisYear: "Alleen dit jaar" });
+Object.assign(STRINGS.en.fr, { older: "Show older years too", thisYear: "This year only", showing: "Showing {shown} of {total}" });
+Object.assign(STRINGS.nl.fr, { older: "Ook oudere jaren tonen", thisYear: "Alleen dit jaar", showing: "{shown} van {total} getoond" });

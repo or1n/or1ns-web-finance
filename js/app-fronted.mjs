@@ -23,6 +23,9 @@ function record(x, go) {
     <td><div class="cluster"><button class="btn btn--ghost btn--sm" type="button" @click=${() => go.openTx(x.txId)}>${t("pb.open")}</button>${x.linked >= x.cents ? "" : hand}</div></td></tr>`;
 }
 
+/** A note under a list that was cut short. */
+const cut = (shown, total) => (total > shown ? html`<p class="small muted">${t("fr.showing", { shown, total })}</p>` : "");
+
 const received = (p, go) => html`<div class="table-wrap"><table class="sort-table"><caption>${t("fr.received")}</caption><tbody>${p.received.map((x) => html`<tr><td>${date(x.date)}</td><td data-no-translate>${x.merchant}</td>
   <td class="small muted" data-no-translate>${x.description}</td><td class="num">${eur(x.cents)}</td>
   <td><button class="btn btn--ghost btn--sm" type="button" @click=${() => send(go, "/api/fronted/unassign", { inId: x.txId })}>${t("pb.unlink")}</button></td></tr>`)}</tbody></table></div>`;
@@ -32,10 +35,12 @@ export function peopleView(d, go) {
     ${paidLine({ label: p.name, paid: Math.min(p.repaid, p.fronted), total: p.fronted, text: p.more ? t("fr.more", { amount: eur(p.more) }) : t("pb.ofPaid", { paid: eur(p.repaid), total: eur(p.fronted) }) })}
     <details><summary>${t("fr.open")} ${eur(p.open)}</summary>
       ${p.items.length ? html`<div class="table-wrap"><table class="sort-table"><tbody>${p.items.map((x) => record(x, go))}</tbody></table></div>` : ""}
+      ${cut(p.items.length, p.itemsTotal)}
       ${p.received.length ? received(p, go) : ""}
+      ${cut(p.received.length, p.receivedTotal)}
     </details></div>`;
   return tile(t("fr.title"), t("fr.sub"), d.people.length
-    ? html`<p><strong>${t("fr.total", { fronted: eur(d.fronted), open: eur(d.open) })}</strong></p>${d.people.map(person)}`
+    ? html`<p><strong>${t("fr.total", { fronted: eur(d.fronted), open: eur(d.open) })}</strong></p>${d.people.map(person)}${cut(d.people.length, d.peopleTotal)}`
     : none(t("fr.none")));
 }
 

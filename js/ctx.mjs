@@ -10,6 +10,7 @@ import { locale, t } from "./i18n.mjs";
 export const HDR = { "Content-Type": "application/json", "x-finance-app": "1" };
 export const state = {
   profile: "main", demo: "jane-doe", tab: "overview",
+  hubCats: {},    // the owner's own category names, from the hub
   features: [],   // what this suite has (GET /api/profiles): payslips, letters, employer, fuel
   meta: { accounts: [], imports: [], memory: [] },
   // overview, transactions, recurring and fixed costs start on this calendar year; earlier years are kept and can be picked
@@ -40,7 +41,7 @@ export const eur = (c, currency) => money(c, locale(), currency || "EUR");
 /** Money with its direction: in with +, out with -, moved between own accounts with an arrow. */
 export const signed = (c, kind, currency) => html`<span class=${kind === "transfer" ? "ui-amount--move" : c > 0 ? "ui-amount--in" : "ui-amount--out"}>${kind === "transfer" ? "⇄ " : ""}${c > 0 ? "+" : ""}${eur(c, currency)}</span>`;
 export const date = (iso) => day(iso, locale());
-export const catName = (id) => t(`cat.${id}`);
+export const catName = (id) => state.hubCats[id]?.[locale().startsWith("nl") ? "nl" : "en"] || t(`cat.${id}`);
 export const toneClass = (id) => `ui-tone--${categoryOf(id).tone}`;
 export const catTag = (id, title) => html`<span class=${`ui-tag ${toneClass(id)}`} title=${title || ""}><span aria-hidden="true">${categoryOf(id).icon}</span>${catName(id)}</span>`;
 export const codeName = (code) => { const key = `code.${code}`, text = t(key); return code && text !== key ? text : t("code.unknown"); };

@@ -4,6 +4,7 @@ import { choiceFilter } from "/shared/js/choice-filter.mjs";
 import { showPageError } from "/shared/js/data-states.mjs";
 import { ask } from "/shared/js/dialog.mjs";
 import { initFeedback, toast } from "/shared/js/feedback.mjs";
+import { hubNames } from "/shared/js/hub-names.mjs";
 import { applyStatic } from "/shared/js/i18n-app.mjs";
 import { PERIOD_MODES, periodPicker } from "/shared/js/period-picker.mjs";
 import { draw, fresh, html, live } from "/shared/js/view.mjs";
@@ -130,6 +131,7 @@ async function start() {
     const j = await r.json().catch(() => ({}));
     if (r.ok) goProfile(j.name); else toast(j.error || "HTTP " + r.status, { tone: "warn" });
   });
+  hubNames(() => state.profile).then((n) => { state.hubCats = n.categories; render(); });
   applyStatic(t);
   addEventListener("suite:prefs", () => { applyStatic(t); document.title = t("title"); render(); });
   document.title = t("title");
